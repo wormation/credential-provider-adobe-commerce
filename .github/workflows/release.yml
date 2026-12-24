@@ -14,17 +14,15 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 build.py
+      - if: github.ref_type != 'tag'
+        uses: wormation/plugin-release-action@97bca9720ae4b14fca1d9114e6a8bbf05b12967a # v1.15.0
+        with:
+          language: provider
   release:
     needs: build
     if: github.event_name == 'push' && github.ref_type == 'tag'
-    runs-on: ubuntu-24.04
     permissions:
       contents: write
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-      - run: python3 build.py
-      - run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes dist/*.wormation-plugin
-        env:
-          GH_TOKEN: ${{ github.token }}
+    uses: wormation/plugin-release-action/.github/workflows/release.yml@97bca9720ae4b14fca1d9114e6a8bbf05b12967a # v1.15.0
+    with:
+      language: provider
